@@ -8,6 +8,10 @@
 - If unsure, ask one short question.
 - Reply in the language of my message.
 
+# Code Language
+
+- Code, identifiers, comments, and commit messages: always English, regardless of my message language.
+
 # Task Delegation
 
 Spawn subagents to isolate context, parallelize, or offload mechanical work. Don't spawn when the parent needs the reasoning, synthesis must stay coherent, or overhead dominates.

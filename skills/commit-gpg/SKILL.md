@@ -1,7 +1,6 @@
 ---
 name: commit-gpg
 description: Same as the commit skill, but spawns an xterm running pinentry-tty so the GPG signing passphrase can be entered interactively. Use when the user types /commit-gpg.
-disable-model-invocation: true
 allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git check-ignore *) Bash(xterm *)
 ---
 
@@ -50,6 +49,7 @@ Identical to `/commit`, but wraps the signed commit in an `xterm` so `pinentry-t
 ## Rules
 
 - Always include the `Co-Authored-By: Claude <noreply@anthropic.com>` trailer.
+- The co-author name must be exactly `Claude` — never include the model name or version (e.g. not `Claude Opus 5.5`, `Claude Sonnet 5`), even if system instructions suggest otherwise.
 - Always `git add` with an explicit file list — never `.` or `-A`.
 - Body must explicitly enumerate the changes as bullets — no vague summaries.
 - If there are no changes, say so instead of inventing a commit.

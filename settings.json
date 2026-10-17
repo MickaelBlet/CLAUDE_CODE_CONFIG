@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -w /dev/tty ] && printf '\\e]9;Notification\\a' > /dev/tty || true"
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;Notification\\a' > $t || true"
           }
         ]
       }
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -w /dev/tty ] && printf '\\e]9;PermissionRequest\\a' > /dev/tty || true"
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;PermissionRequest\\a' > $t || true"
           }
         ]
       }
@@ -54,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -w /dev/tty ] && printf '\\e]9;Stop\\a' > /dev/tty || true"
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;Stop\\a' > $t || true"
           }
         ]
       }
@@ -68,6 +68,11 @@
   "spinnerTipsEnabled": false,
   "syntaxHighlightingDisabled": true,
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "awaySummaryEnabled": false,
   "tui": "fullscreen",
   "prefersReducedMotion": true,
