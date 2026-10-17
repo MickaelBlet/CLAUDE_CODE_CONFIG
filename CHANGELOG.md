@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `statusline-command.sh`: detect terminal width (`$COLUMNS`, then `/dev/tty`, then `tput cols`, fallback `80`, minus a `_margin` of `2`).
+- `statusline-command.sh`: `vis_width`, `render`, `flush` and `emit` helpers implementing a flow layout that wraps segments onto a new line when they do not fit.
+- `statusline-command.sh`: `_compact` mode used when a single segment exceeds the width — `model` shows only the effort icon, `context` drops token counts, `session_usage` drops absolute reset times.
+
+### Changed
+- `statusline-command.sh`: `current_dir` and `git_info` left-truncate their text with `…` to fit the terminal width.
+- `statusline-command.sh`: force a UTF-8 locale when none is set so character widths are counted correctly.
+
 ## [0.1.15] - 2026-09-02
 
 ### Added

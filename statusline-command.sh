@@ -2,6 +2,28 @@
 
 readonly input="$(cat)"
 
+shopt -s extglob
+
+# Char counting below needs a UTF-8 locale
+[[ "${LC_ALL:-${LC_CTYPE:-$LANG}}" =~ [Uu][Tt][Ff]-?8 ]] || export LC_ALL=C.UTF-8
+
+# Terminal width: $COLUMNS, then controlling tty, then tput, then 80
+_cols="${COLUMNS:-}"
+if ! [[ "$_cols" =~ ^[0-9]+$ ]] || (( _cols == 0 )); then
+    _cols="$(stty size 2>/dev/null < /dev/tty)"; _cols="${_cols##* }"
+fi
+if ! [[ "$_cols" =~ ^[0-9]+$ ]] || (( _cols == 0 )); then
+    _cols="$(tput cols 2>/dev/null)"
+fi
+if ! [[ "$_cols" =~ ^[0-9]+$ ]] || (( _cols == 0 )); then
+    _cols=80
+fi
+readonly _margin=2
+(( _cols -= _margin, _cols < 10 )) && _cols=10
+
+# Set to 1 to render a segment in its short form
+_compact=0
+
 # Single jq parse — avoids spawning jq per field
 mapfile -t _p < <(jq -r '
   (.workspace.current_dir // ""),
@@ -36,6 +58,11 @@ fi
 function current_dir() {
     local cwd="${_cwd}" bg=238
     [[ "$cwd" =~ ^"$HOME" ]] && cwd="${cwd/$HOME\//\~\/}"
+    # Segment overhead: 2 separators + icon (2) + space; left-truncate to fit
+    local keep=$(( _cols - 6 ))
+    if (( ${#cwd} + 5 > _cols )); then
+        if (( keep > 0 )); then cwd="…${cwd: -keep}"; else cwd="…"; fi
+    fi
     echo "\033[38;5;${bg}m"$''"\033[48;5;${bg}m\033[38;5;231m"$'\U0001F4C2'" ${cwd}\033[0m\033[38;5;${bg}m"$''"\033[0m"
 }
 
@@ -70,7 +97,9 @@ function model() {
     esac
 
     if [ -n "$effort" ] && [ "$effort" != "null" ]; then
-        label="${label}\033[38;5;${bg}m\033[48;5;${effort_bg}m"$''"\033[38;5;${fg}m${effort_icon} ${effort^}\033[0m\033[38;5;${effort_bg}m"$''
+        local effort_label="${effort_icon} ${effort^}"
+        (( _compact )) && effort_label="${effort_icon}"
+        label="${label}\033[38;5;${bg}m\033[48;5;${effort_bg}m"$''"\033[38;5;${fg}m${effort_label}\033[0m\033[38;5;${effort_bg}m"$''
     else
         label="${label}\033[0m\033[38;5;${bg}m"$''
     fi
@@ -239,6 +268,12 @@ function git_info() {
         bg=118; fg=232
     fi
 
+    # Segment overhead: 2 separators + icon (2) + space; left-truncate, keep branch visible
+    local keep=$(( _cols - 6 ))
+    if (( ${#info} + 5 > _cols )); then
+        if (( keep > 0 )); then info="…${info: -keep}"; else info="…"; fi
+    fi
+
     printf "\033[38;5;%sm"$''"\033[48;5;%sm\033[38;5;%sm"$'\U0001F516'" %s\033[0m\033[38;5;%sm"$''"\033[0m" \
         "$bg" "$bg" "$fg" "$info" "$bg"
 }
@@ -279,7 +314,7 @@ function context() {
     [[ -z "$tin" || "$tin" == "null" ]] && tin=0
     [[ -z "$tout" || "$tout" == "null" ]] && tout=0
 
-    if [[ "$tin" -gt 0 || "$tout" -gt 0 ]]; then
+    if (( ! _compact )) && [[ "$tin" -gt 0 || "$tout" -gt 0 ]]; then
         local tin_fmt tout_fmt
         tin_fmt=$(fmt_tokens "$tin")
         tout_fmt=$(fmt_tokens "$tout")
@@ -327,7 +362,7 @@ function session_usage() {
             timestamp_pct=$(( timestamp_pct / 60 ))
             timestamp_pct="${timestamp_pct}h$(printf "%02d" "${timestamp_m}")"
         fi
-        timestamp_pct="${timestamp_pct}\033[38;5;231m"$''"\033[38;5;${fg}m$(date -d "@${timestamp_pct_full}" +"%Hh%M" 2>/dev/null)"
+        (( _compact )) || timestamp_pct+="\033[38;5;231m"$''"\033[38;5;${fg}m$(date -d "@${timestamp_pct_full}" +"%Hh%M" 2>/dev/null)"
     fi
 
     timestamp_week_full=$timestamp_week
@@ -341,17 +376,17 @@ function session_usage() {
         timestamp_week=$(( timestamp_week / 60 ))
         if [[ "${timestamp_week}" -lt 60 ]]; then
             timestamp_week="${timestamp_week}m"
-            timestamp_week+="\033[38;5;232m"$''"\033[38;5;${fg_week}m$(date -d "@${timestamp_week_full}" +"%Hh%M" 2>/dev/null)"
+            (( _compact )) || timestamp_week+="\033[38;5;232m"$''"\033[38;5;${fg_week}m$(date -d "@${timestamp_week_full}" +"%Hh%M" 2>/dev/null)"
         else
             timestamp_m="${timestamp_week}"
             timestamp_week=$(( timestamp_week / 60 ))
             if [[ "${timestamp_week}" -lt 24 ]]; then
                 timestamp_m=$(( timestamp_m % 60 ))
                 timestamp_week="${timestamp_week}h$(printf "%02d" "${timestamp_m}")"
-                timestamp_week+="\033[38;5;232m"$''"\033[38;5;${fg_week}m$(date -d "@${timestamp_week_full}" +"%Hh%M" 2>/dev/null)"
+                (( _compact )) || timestamp_week+="\033[38;5;232m"$''"\033[38;5;${fg_week}m$(date -d "@${timestamp_week_full}" +"%Hh%M" 2>/dev/null)"
             else
                 timestamp_week="$(( timestamp_week / 24 ))d"
-                timestamp_week+="\033[38;5;232m"$''"\033[38;5;${fg_week}m$(date -d "@${timestamp_week_full}" +"%A %Hh%M" 2>/dev/null)"
+                (( _compact )) || timestamp_week+="\033[38;5;232m"$''"\033[38;5;${fg_week}m$(date -d "@${timestamp_week_full}" +"%A %Hh%M" 2>/dev/null)"
             fi
         fi
     fi
@@ -390,10 +425,48 @@ function session_usage() {
     echo -ne "$out\033[0m"
 }
 
-printf '%b' "$(model)"
-printf '%b' "$(context)"
-printf '%b' "$(session_usage)"
-printf '%b' "\n"
-printf '%b' "$(current_dir)"
-printf '%b' "$(git_info)"
-printf '%b' "$(clock)"
+# Wide (2-column) glyphs used by segments
+readonly _wide=$'\U0001F4C2\U0001F916\U0001F516\U0001F551\U0001F4CA⏳\U0001F7E2\U0001F7E1\U0001F7E0\U0001F534\U0001F7E3⚪'
+
+# Visible width of $1 (ANSI stripped) -> _w
+function vis_width() {
+    local s="${1//$'\e'\[*([0-9;])m/}" n
+    n=${#s}
+    s="${s//[$_wide]/}"
+    _w=$(( n + n - ${#s} ))
+}
+
+# Render segment $1 -> _seg/_w; retry in compact form if wider than the terminal
+function render() {
+    printf -v _seg '%b' "$($1)"
+    vis_width "$_seg"
+    if (( _w > _cols )); then
+        _compact=1
+        printf -v _seg '%b' "$($1)"
+        _compact=0
+        vis_width "$_seg"
+    fi
+}
+
+# Flow layout: wrap to a new line when a segment does not fit
+_out="" _line="" _lw=0
+function flush() {
+    [[ -n "$_line" ]] && _out+="${_line}"$'\n'
+    _line="" _lw=0
+}
+function emit() {
+    render "$1"
+    (( _w == 0 )) && return
+    (( _lw > 0 && _lw + _w > _cols )) && flush
+    _line+="$_seg"
+    (( _lw += _w ))
+}
+
+emit model
+emit context
+emit session_usage
+flush
+emit current_dir
+emit git_info
+emit clock
+printf '%s' "${_out}${_line}"
