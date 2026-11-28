@@ -48,13 +48,24 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;4;3\\a' > $t || true"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;Stop\\a' > $t || true"
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;4;0\\a\\033]9;Stop\\a' > $t || true"
           }
         ]
       }
@@ -70,7 +81,10 @@
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "xhigh"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
     }
   },
   "awaySummaryEnabled": false,

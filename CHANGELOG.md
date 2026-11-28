@@ -12,13 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `statusline-command.sh`: `vis_width`, `render`, `flush` and `emit` helpers implementing a flow layout that wraps segments onto a new line when they do not fit.
 - `statusline-command.sh`: `_compact` mode used when a single segment exceeds the width — `model` shows only the effort icon, `context` drops token counts, `session_usage` drops absolute reset times.
 - `CLAUDE.md`: `Code Language` section requiring code, identifiers, comments and commit messages in English.
-- `settings.json`: `modelSettings` entry setting `effortLevel: "high"` for `claude-opus-5-5`.
+- `settings.json`: `modelSettings` entries setting `effortLevel: "xhigh"` for `claude-opus-5-5` and `claude-fable-5-2`.
+- `settings.json`: `UserPromptSubmit` hook writing OSC `9;4;3` (indeterminate progress indicator) to the parent process TTY.
 - `skills/commit-gpg/SKILL.md`: rule requiring the co-author name to be exactly `Claude` (no model name/version).
 
 ### Changed
 - `statusline-command.sh`: `current_dir` and `git_info` left-truncate their text with `…` to fit the terminal width.
 - `statusline-command.sh`: force a UTF-8 locale when none is set so character widths are counted correctly.
 - `settings.json`: `Notification`, `PermissionRequest` and `Stop` hooks write the OSC 9 sequence to the parent process TTY (`ps -o tty= -p $PPID`) instead of `/dev/tty`, and use `\033` instead of `\e`.
+- `settings.json`: `Stop` hook clears the progress indicator (OSC `9;4;0`) before emitting the `Stop` notification.
 - `skills/commit-gpg/SKILL.md`: remove `disable-model-invocation: true` so the skill can be invoked by the model.
 
 ### Removed
