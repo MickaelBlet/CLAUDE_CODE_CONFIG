@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `statusline-command.sh`: `vis_width`, `render`, `flush` and `emit` helpers implementing a flow layout that wraps segments onto a new line when they do not fit.
 - `statusline-command.sh`: `_compact` mode used when a single segment exceeds the width — `model` shows only the effort icon, `context` drops token counts, `session_usage` drops absolute reset times.
 - `CLAUDE.md`: `Code Language` section requiring code, identifiers, comments and commit messages in English.
-- `settings.json`: `modelSettings` entries setting `effortLevel: "xhigh"` for `claude-opus-5-5` and `claude-fable-5-2`.
+- `settings.json`: `modelSettings` entries setting `effortLevel: "medium"` for `claude-opus-5-5` and `effortLevel: "xhigh"` for `claude-fable-5-2`.
+- `.gitignore`: ignore `skills/synced/` (skills cache synced by Claude).
 - `settings.json`: `UserPromptSubmit` hook writing OSC `9;4;3` (indeterminate progress indicator) to the parent process TTY.
 - `skills/commit-gpg/SKILL.md`: rule requiring the co-author name to be exactly `Claude` (no model name/version).
 
