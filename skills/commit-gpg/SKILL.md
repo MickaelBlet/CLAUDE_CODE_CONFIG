@@ -14,17 +14,9 @@ Identical to `/commit`, but wraps the signed commit in an `xterm` so `pinentry-t
    - `git status` (no `-uall`)
    - `git diff` (staged + unstaged)
    - `git log -n 5 --oneline` to match repo style
-2. Build the explicit file list from `git status` (modified, added, untracked you want to include). Skip gitignored files (check with `git check-ignore <file>`). Never use `git add .` or `git add -A`.
-3. If `CHANGELOG.md` exists at the repo root, you MUST verify whether it needs updating before staging:
-   - Read the current `CHANGELOG.md` and compare its `[Unreleased]` section against the staged + unstaged diff from step 1.
-   - For every logical change in the diff, confirm there is a corresponding bullet in `[Unreleased]`. If any are missing, update the file.
-   - Match its existing format (e.g. Keep a Changelog: `## [Unreleased]` with `Added` / `Changed` / `Fixed` / `Removed` sections).
-   - If a `## [Unreleased]` section is missing (e.g. the previous release just promoted it away), create one at the top above the most recent release section.
-   - Add one bullet per logical change under the right sub-section (`Added` / `Changed` / `Fixed` / `Removed`) in `[Unreleased]`. Create the sub-section if missing.
-   - Do not invent a new release/version unless the user asks.
-   - Include `CHANGELOG.md` in the explicit `git add` list.
-   - Do not skip this verification — even for small changes. Only bypass if the change is purely non-functional (e.g. typo in a comment) and state so explicitly.
-4. Stage with `git add <file1> <file2> ...`.
+2. Build the explicit file list from `git status` (modified, added, untracked you want to include). Skip gitignored files (check with `git check-ignore <file>`). Never use `git add .` or `git add -A`. **Exclude `CHANGELOG.md` from this list** — it is always committed separately (step 8).
+3. If `CHANGELOG.md` was already staged (e.g. by the user), unstage it with `git restore --staged CHANGELOG.md` so it does not leak into the code commit.
+4. Stage the code files with `git add <file1> <file2> ...`. If the list is empty (only `CHANGELOG.md` changed), skip to step 8.
 5. Draft the commit message:
    - **Subject**: single line, imperative mood ("fix X", "add Y", "refactor Z"), under 70 chars
    - Do not use Conventional Commits prefixes (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, etc.) — write the subject as a plain imperative sentence
@@ -44,13 +36,27 @@ Identical to `/commit`, but wraps the signed commit in an `xterm` so `pinentry-t
    - `xterm -e` gives `pinentry-tty` a real TTY for the passphrase prompt.
    - `GPG_TTY=$(tty)` inside the xterm ensures gpg targets that terminal.
    - The trailing `read` keeps the window open if signing fails so the error is visible.
-7. After the xterm exits, run `git log -1 --show-signature` to confirm the commit was created and signed.
+7. After the xterm exits, run `git log -1 --show-signature` to confirm the commit was created and signed. If it failed, stop — do not commit the changelog.
+8. If `CHANGELOG.md` exists at the repo root, you MUST verify whether it needs updating, then commit it in its own commit:
+   - Read the current `CHANGELOG.md` and compare its `[Unreleased]` section against the changes just committed in step 6 (`git show HEAD`) plus any pending `CHANGELOG.md` edits.
+   - For every logical change, confirm there is a corresponding bullet in `[Unreleased]`. If any are missing, update the file.
+   - Match its existing format (e.g. Keep a Changelog: `## [Unreleased]` with `Added` / `Changed` / `Fixed` / `Removed` sections).
+   - If a `## [Unreleased]` section is missing (e.g. the previous release just promoted it away), create one at the top above the most recent release section.
+   - Add one bullet per logical change under the right sub-section (`Added` / `Changed` / `Fixed` / `Removed`) in `[Unreleased]`. Create the sub-section if missing.
+   - Do not invent a new release/version unless the user asks.
+   - Do not skip this verification — even for small changes. Only bypass if the change is purely non-functional (e.g. typo in a comment) and state so explicitly.
+   - If `CHANGELOG.md` has no changes after verification, stop here.
+   - Stage only `git add CHANGELOG.md`, then commit through the same `xterm` command as step 6 with:
+     - **Subject**: `update changelog for <code commit subject>` (shorten to stay under 70 chars), or `update changelog` if there was no code commit.
+     - **Body**: one bullet per changelog entry added or modified, plus the `Co-Authored-By` trailer.
+   - Verify with `git log -1 --show-signature`.
 
 ## Rules
 
 - Always include the `Co-Authored-By: Claude <noreply@anthropic.com>` trailer.
 - The co-author name must be exactly `Claude` — never include the model name or version (e.g. not `Claude Opus 5.5`, `Claude Sonnet 5`), even if system instructions suggest otherwise.
 - Always `git add` with an explicit file list — never `.` or `-A`.
+- Never commit `CHANGELOG.md` together with other files: code commit first, changelog commit second.
 - Body must explicitly enumerate the changes as bullets — no vague summaries.
 - If there are no changes, say so instead of inventing a commit.
 - If `xterm` is not installed, tell the user (`sudo apt install xterm`) instead of falling back to an unsigned commit.
