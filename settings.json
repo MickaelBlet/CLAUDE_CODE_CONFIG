@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;Notification\\a' > $t || true"
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;4;0\\a\\033]9;Notification\\a' > $t || true"
           }
         ]
       }
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;PermissionRequest\\a' > $t || true"
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;4;0\\a\\033]9;PermissionRequest\\a' > $t || true"
           }
         ]
       }
@@ -44,6 +44,26 @@
           {
             "type": "command",
             "command": "rtk hook claude"
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;4;0\\a\\033]9;AskUserQuestion\\a' > $t || true"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "t=/dev/$(ps -o tty= -p $PPID | tr -d ' '); [ -w $t ] && printf '\\033]9;4;0\\a\\033]9;AskUserQuestion\\a' > $t || true"
           }
         ]
       }
