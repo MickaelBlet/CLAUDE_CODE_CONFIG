@@ -8,6 +8,14 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *) Bash(git di
 
 Identical to `/commit`, but wraps the signed commit in an `xterm` so `pinentry-tty` can prompt for the GPG passphrase.
 
+## Release commits (exception)
+
+When invoked by `/tag` (or the user asks for a release commit `release vX.Y.Z`), the version files and `CHANGELOG.md` are committed **together in a single commit**:
+- Stage exactly the release files given (bumped version files + `CHANGELOG.md`); do not exclude or unstage `CHANGELOG.md`.
+- Subject: `release vX.Y.Z`; body: one bullet per bumped file (`path: old → new`) and one for the changelog promotion, plus the `Co-Authored-By` trailer.
+- Commit through the `xterm` command of step 6 and verify as in step 7.
+- Skip step 8 entirely (no changelog verification, no separate changelog commit).
+
 ## Steps
 
 1. Run in parallel:
@@ -56,7 +64,7 @@ Identical to `/commit`, but wraps the signed commit in an `xterm` so `pinentry-t
 - Always include the `Co-Authored-By: Claude <noreply@anthropic.com>` trailer.
 - The co-author name must be exactly `Claude` — never include the model name or version (e.g. not `Claude Opus 5.5`, `Claude Sonnet 5`), even if system instructions suggest otherwise.
 - Always `git add` with an explicit file list — never `.` or `-A`.
-- Never commit `CHANGELOG.md` together with other files: code commit first, changelog commit second.
+- Never commit `CHANGELOG.md` together with other files: code commit first, changelog commit second. Only exception: release commits (see "Release commits").
 - Body must explicitly enumerate the changes as bullets — no vague summaries.
 - If there are no changes, say so instead of inventing a commit.
 - If `xterm` is not installed, tell the user (`sudo apt install xterm`) instead of falling back to an unsigned commit.

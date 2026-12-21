@@ -6,7 +6,7 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git tag *) Bash(git statu
 
 # /tag
 
-Create a semver git tag. Before tagging, bump the version in the project's version files and, if `CHANGELOG.md` exists, promote `[Unreleased]` to the new version with today's date. If any file was modified, commit them together via the `/commit` skill before tagging.
+Create a semver git tag. Before tagging, bump the version in the project's version files and, if `CHANGELOG.md` exists, promote `[Unreleased]` to the new version with today's date. If any file was modified, commit them together via the `/commit-gpg` skill (release commit exception) before tagging.
 
 ## Arguments
 
@@ -47,7 +47,7 @@ If the argument is missing, default to `patch`. If malformed (neither a semver n
    - Replace the `## [Unreleased]` heading with `## [X.Y.Z] - YYYY-MM-DD`. Do NOT add a fresh empty `## [Unreleased]` section above it — leave the file without an `[Unreleased]` heading until new entries are actually added.
    - Match the existing changelog format (Keep a Changelog conventions if used: `Added` / `Changed` / `Fixed` / `Removed`).
    - Always add/update the link references at the bottom of the file: rename the existing `[Unreleased]` link to `[X.Y.Z]` (pointing to `vPREV...vX.Y.Z`) and insert a new `[Unreleased]: .../compare/vX.Y.Z...HEAD` line above it. If no link section exists yet, append both links.
-6. If any file was modified in steps 4–5, invoke the `/commit` skill to stage exactly those files and commit them in a single commit with a message like `release vX.Y.Z` (no Conventional Commits prefix such as `chore:` / `feat:` / `fix:`).
+6. If any file was modified in steps 4–5, invoke the `/commit-gpg` skill (release commit exception) to stage exactly those files and commit them in a single commit with a message like `release vX.Y.Z` (no Conventional Commits prefix such as `chore:` / `feat:` / `fix:`).
 7. Create the annotated tag on HEAD:
    ```
    git tag -a vX.Y.Z -m "Release vX.Y.Z"
@@ -60,7 +60,7 @@ If the argument is missing, default to `patch`. If malformed (neither a semver n
 - Never overwrite an existing tag (no `-f`).
 - Only update CHANGELOG.md if it exists at the repo root; do not create one.
 - Never create version files; only bump existing ones.
-- Only invoke `/commit` when files were actually modified; stage only the release files (version files + CHANGELOG.md).
+- Only invoke `/commit-gpg` when files were actually modified; stage only the release files (version files + CHANGELOG.md).
 - Tag must be annotated (`-a`), not lightweight.
 - Commit subject for the release must be a plain imperative sentence — no Conventional Commits prefixes (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, etc.).
 - If the working tree has unrelated uncommitted changes, ask before proceeding.
