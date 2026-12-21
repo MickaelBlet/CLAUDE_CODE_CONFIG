@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.18] - 2026-12-21
 
 ### Added
 - `skills/tag/SKILL.md`: new step 4 detecting and bumping the project version in tracked version files (`package.json`, `pyproject.toml`, `Cargo.toml`, `.claude-plugin/plugin.json`, `pom.xml`, `CMakeLists.txt`, `VERSION`, etc.) before tagging, without touching dependency versions.
@@ -220,7 +220,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - `statusline-command.sh`: drop redundant `rm -rf "$tmp"` calls in `session_usage`.
 
-[Unreleased]: https://github.com/MickaelBlet/CLAUDE_CODE_CONFIG/compare/v0.1.17...HEAD
+[Unreleased]: https://github.com/MickaelBlet/CLAUDE_CODE_CONFIG/compare/v0.1.18...HEAD
+[0.1.18]: https://github.com/MickaelBlet/CLAUDE_CODE_CONFIG/compare/v0.1.17...v0.1.18
 [0.1.17]: https://github.com/MickaelBlet/CLAUDE_CODE_CONFIG/compare/v0.1.16...v0.1.17
 [0.1.16]: https://github.com/MickaelBlet/CLAUDE_CODE_CONFIG/compare/v0.1.15...v0.1.16
 [0.1.15]: https://github.com/MickaelBlet/CLAUDE_CODE_CONFIG/compare/v0.1.14...v0.1.15
