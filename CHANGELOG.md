@@ -12,9 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `skills/tag/SKILL.md`: allow `git ls-files` and `git grep`; ask before overwriting a version that disagrees with the latest tag.
 - `skills/commit-gpg/SKILL.md`: "Release commits" exception committing version files and `CHANGELOG.md` together in one `release vX.Y.Z` commit, skipping the separate changelog commit (step 8).
 - `skills/gh-release/SKILL.md`: new `/gh-release` skill creating or updating the GitHub release of a semver tag with the matching `CHANGELOG.md` section as notes and a compare link to the previous tag; updates existing CI draft releases instead of duplicating them and asks for confirmation before writing to GitHub.
+- `settings.json`: `PreToolUse` and `PostToolUse` hooks on `AskUserQuestion` clearing the progress indicator (OSC `9;4;0`) and emitting an `AskUserQuestion` notification to the parent process TTY.
+- `.gitignore`: ignore runtime state directories `cc-plugin-buddy/`, `rm-guard/` and `state/`.
 
 ### Changed
 - `skills/tag/SKILL.md`: commit bumped version files and `CHANGELOG.md` together in a single `release vX.Y.Z` commit.
+- `settings.json`: `Notification` and `PermissionRequest` hooks clear the progress indicator (OSC `9;4;0`) before emitting the notification.
 
 ### Fixed
 - `skills/tag/SKILL.md`: invoke `/commit-gpg` instead of the nonexistent `/commit` skill.
