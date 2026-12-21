@@ -10,9 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `skills/tag/SKILL.md`: new step 4 detecting and bumping the project version in tracked version files (`package.json`, `pyproject.toml`, `Cargo.toml`, `.claude-plugin/plugin.json`, `pom.xml`, `CMakeLists.txt`, `VERSION`, etc.) before tagging, without touching dependency versions.
 - `skills/tag/SKILL.md`: allow `git ls-files` and `git grep`; ask before overwriting a version that disagrees with the latest tag.
+- `skills/commit-gpg/SKILL.md`: "Release commits" exception committing version files and `CHANGELOG.md` together in one `release vX.Y.Z` commit, skipping the separate changelog commit (step 8).
 
 ### Changed
 - `skills/tag/SKILL.md`: commit bumped version files and `CHANGELOG.md` together in a single `release vX.Y.Z` commit.
+
+### Fixed
+- `skills/tag/SKILL.md`: invoke `/commit-gpg` instead of the nonexistent `/commit` skill.
 
 ## [0.1.17] - 2026-11-28
 
