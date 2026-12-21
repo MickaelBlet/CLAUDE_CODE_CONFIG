@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `skills/tag/SKILL.md`: new step 4 detecting and bumping the project version in tracked version files (`package.json`, `pyproject.toml`, `Cargo.toml`, `.claude-plugin/plugin.json`, `pom.xml`, `CMakeLists.txt`, `VERSION`, etc.) before tagging, without touching dependency versions.
+- `skills/tag/SKILL.md`: allow `git ls-files` and `git grep`; ask before overwriting a version that disagrees with the latest tag.
+
+### Changed
+- `skills/tag/SKILL.md`: commit bumped version files and `CHANGELOG.md` together in a single `release vX.Y.Z` commit.
+
 ## [0.1.17] - 2026-11-28
 
 ### Changed
