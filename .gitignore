@@ -31,3 +31,6 @@ jobs/
 RTK.md
 daemon*
 skills/synced/
+cc-plugin-buddy/
+rm-guard/
+state/
